@@ -1,0 +1,31 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Register - Grocery Shop{% endblock %}
+
+{% block content %}
+    <section class="auth-wrap">
+        <div class="auth-card">
+            <h1>Create your account</h1>
+            <p class="muted">Register once, then login to keep your cart and orders separate from other users.</p>
+
+            <form class="form-stack" method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                    <label>
+                        {{ field.label }}
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+                    </label>
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+                <button class="button" type="submit">Create Account</button>
+            </form>
+
+            <p class="muted">Already registered? <a href="{% url 'login' %}">Login here</a>.</p>
+        </div>
+    </section>
+{% endblock %}

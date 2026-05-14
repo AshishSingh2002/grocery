@@ -1,0 +1,52 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Order Placed - Grocery Shop{% endblock %}
+
+{% block content %}
+    <section class="page-grid">
+        <div class="panel">
+            <h1>Order -{{ order.id }} placed</h1>
+            <p class="muted">Thanks, {{ order.full_name }}. Your grocery order has been saved and is visible in the admin panel.</p>
+
+            <div class="order-list">
+                {% for item in order.items.all %}
+                    <div class="cart-row">
+                        <div>
+                            <h2 class="section-title">{{ item.product_name }}</h2>
+                            <p class="muted">{{ item.quantity }} x Rs. {{ item.unit_price|floatformat:2 }} per {{ item.unit }}</p>
+                        </div>
+                        <strong>Rs. {{ item.total_price|floatformat:2 }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <aside class="panel summary">
+            <h2 class="section-title">Receipt</h2>
+            <div class="summary-row">
+                <span class="muted">Order status</span>
+                <strong>{{ order.get_status_display }}</strong>
+            </div>
+            <div class="summary-row">
+                <span class="muted">Payment mode</span>
+                <strong>{{ order.get_payment_method_display }}</strong>
+            </div>
+            <div class="summary-row">
+                <span class="muted">Payment status</span>
+                <strong>{{ order.payment.get_status_display }}</strong>
+            </div>
+            {% if order.payment.transaction_id %}
+                <div class="summary-row">
+                    <span class="muted">Transaction</span>
+                    <strong>{{ order.payment.transaction_id }}</strong>
+                </div>
+            {% endif %}
+            <div class="summary-row summary-total">
+                <span>Total paid</span>
+                <span>Rs. {{ order.total_amount|floatformat:2 }}</span>
+            </div>
+            <a class="button" href="{% url 'order_history' %}">View Orders</a>
+            <a class="button secondary" href="{% url 'product_list' %}">Shop More</a>
+        </aside>
+    </section>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Your Cart - Grocery Shop{% endblock %}
+
+{% block content %}
+    <section class="page-grid">
+        <div class="panel">
+            <h1>Your cart</h1>
+            <p class="muted">Selected grocery items are saved here for {{ user.username }}.</p>
+
+            {% if cart_lines %}
+                <div class="cart-list">
+                    {% for line in cart_lines %}
+                        <div class="cart-row">
+                            <div>
+                                <h2 class="section-title">{{ line.item.product.name }}</h2>
+                                <p class="muted">Rs. {{ line.item.product.price|floatformat:2 }} per {{ line.item.product.unit }}</p>
+                                {% if line.is_over_stock %}
+                                    <p class="field-error">Only {{ line.available }} available. Please reduce the quantity.</p>
+                                {% else %}
+                                    <p class="muted">{{ line.available }} available in store.</p>
+                                {% endif %}
+                                <strong>Line total: Rs. {{ line.line_total|floatformat:2 }}</strong>
+                            </div>
+                            <div class="cart-actions">
+                                <form class="cart-actions" method="post" action="{% url 'update_cart_item' line.item.id %}">
+                                    {% csrf_token %}
+                                    <input class="quantity-input" type="number" name="quantity" min="1" max="{{ line.available }}" value="{{ line.item.quantity }}" aria-label="Quantity for {{ line.item.product.name }}">
+                                    <button class="button secondary" type="submit">Update</button>
+                                </form>
+                                <form method="post" action="{% url 'remove_cart_item' line.item.id %}">
+                                    {% csrf_token %}
+                                    <button class="button danger" type="submit">Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h2>Your cart is empty</h2>
+                    <p class="muted">Add products from the store and they will show here.</p>
+                    <a class="button" href="{% url 'product_list' %}">Shop Products</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <aside class="panel summary">
+            <h2 class="section-title">Cart summary</h2>
+            <div class="summary-row">
+                <span class="muted">Items</span>
+                <strong>{{ cart.total_items }}</strong>
+            </div>
+            <div class="summary-row">
+                <span class="muted">Subtotal</span>
+                <strong>Rs. {{ subtotal|floatformat:2 }}</strong>
+            </div>
+            <div class="summary-row">
+                <span class="muted">Delivery</span>
+                <strong>Free</strong>
+            </div>
+            <div class="summary-row summary-total">
+                <span>Total</span>
+                <span>Rs. {{ subtotal|floatformat:2 }}</span>
+            </div>
+
+            {% if cart_lines %}
+                {% if stock_issue %}
+                    <button class="button" type="button" disabled>Fix Cart to Checkout</button>
+                {% else %}
+                    <a class="button" href="{% url 'checkout' %}">Proceed to Payment</a>
+                {% endif %}
+            {% endif %}
+            <a class="button secondary" href="{% url 'product_list' %}">Continue Shopping</a>
+        </aside>
+    </section>
+{% endblock %}

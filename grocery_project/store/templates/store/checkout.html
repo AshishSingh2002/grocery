@@ -1,0 +1,48 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout - Grocery Shop{% endblock %}
+
+{% block content %}
+    <section class="page-grid">
+        <div class="panel">
+            <h1>Checkout and payment</h1>
+            <p class="muted">Enter delivery details and choose a payment mode. Online modes are recorded as demo paid payments for this project.</p>
+
+            <form class="form-stack" method="post">
+                {% csrf_token %}
+                {% for field in form %}
+                    <label>
+                        {{ field.label }}
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+                    </label>
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                    <span class="field-error">{{ error }}</span>
+                {% endfor %}
+                <button class="button" type="submit">Place Order</button>
+            </form>
+        </div>
+
+        <aside class="panel summary">
+            <h2 class="section-title">Payment summary</h2>
+            {% for item in cart_items %}
+                <div class="summary-row">
+                    <span>{{ item.product.name }} x {{ item.quantity }}</span>
+                    <strong>Rs. {{ item.total_price|floatformat:2 }}</strong>
+                </div>
+            {% endfor %}
+            <div class="summary-row">
+                <span class="muted">Delivery</span>
+                <strong>Free</strong>
+            </div>
+            <div class="summary-row summary-total">
+                <span>Total</span>
+                <span>Rs. {{ subtotal|floatformat:2 }}</span>
+            </div>
+            <a class="button secondary" href="{% url 'cart' %}">Back to Cart</a>
+        </aside>
+    </section>
+{% endblock %}

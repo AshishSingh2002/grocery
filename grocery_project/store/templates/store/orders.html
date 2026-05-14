@@ -1,0 +1,38 @@
+{% extends 'store/base.html' %}
+
+{% block title %}My Orders - Grocery Shop{% endblock %}
+
+{% block content %}
+    <section class="panel">
+        <h1>My orders</h1>
+        <p class="muted">Every purchase for {{ user.username }} appears here.</p>
+
+        {% if orders %}
+            <div class="order-list">
+                {% for order in orders %}
+                    <article class="order-row">
+                        <div>
+                            <h2 class="section-title">Order -{{ order.id }}</h2>
+                            <p class="muted">{{ order.created_at|date:'M d, Y H:i' }} | {{ order.get_payment_method_display }} | {{ order.payment.get_status_display }}</p>
+                            <p>
+                                {% for item in order.items.all %}
+                                    {{ item.product_name }} x {{ item.quantity }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </p>
+                        </div>
+                        <div class="summary">
+                            <strong>Rs. {{ order.total_amount|floatformat:2 }}</strong>
+                            <span class="badge">{{ order.get_status_display }}</span>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2>No orders yet</h2>
+                <p class="muted">Your completed purchases will show here after checkout.</p>
+                <a class="button" href="{% url 'product_list' %}">Start Shopping</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}
